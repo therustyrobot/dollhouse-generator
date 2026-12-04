@@ -1,0 +1,11 @@
+const fs=require('fs');const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
+const core=html.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
+eval(core+';global.generate=generate;global.DEF=DEF');
+const on={trim:true,shutters:true,trimSill:true},big={W:1000,D:800,N:3,rooms:4,frontWinN:8};
+const T=(l,P)=>{const t0=performance.now();generate(P);console.log(l.padEnd(34),Math.round(performance.now()-t0),'ms (one generate)');};
+T('no options',{...DEF,...big});
+T('trim+shutters only',{...DEF,...big,...on});
+T('+ vertical siding 3',{...DEF,...big,...on,siding:'vertical',sdGap:3});
+T('+ lap siding 3',{...DEF,...big,...on,siding:'lap',sdGap:3});
+T('+ square shingles 3/4',{...DEF,...big,...on,shingles:'square',shRow:3,shWd:4});
+T('+ scallop shingles 3/4',{...DEF,...big,...on,shingles:'scallop',shRow:3,shWd:4});

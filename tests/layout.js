@@ -1,0 +1,11 @@
+const fs=require('fs');const h=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');const c=h.match(/<script id="core">([\s\S]*?)<\/script>/)[1];const m={};new Function('m',c+';m.generate=generate;m.DEF=DEF;')(m);
+const show=(o)=>{const g=m.generate({...m.DEF,openF:false,openB:false,openL:false,openR:true,N:2,door:true,roundWin:false,gable:'side',...o});
+ const wall=nm=>g.parts.find(p=>p.name===nm);
+ const wins=w=>{const out={};for(const hh of w.holes.filter(x=>!x.slot)){const xs=hh.map(q=>q.x),ys=hh.map(q=>q.y);const fl=Math.min(...ys)>g.P.Hc?'upper':'ground';const cx=((Math.min(...xs)+Math.max(...xs))/2).toFixed(0);(out[fl]=out[fl]||[]).push(cx+'(w'+(Math.max(...xs)-Math.min(...xs)).toFixed(0)+')');}return out;};
+ const f=wins(wall('Front wall')),b=wins(wall('Back wall'));
+ console.log(JSON.stringify(o),'\n  front',JSON.stringify(f),'\n  back ',JSON.stringify(b),g.warn.length?'\n  warn: '+g.warn.join(' | '):'');};
+show({rooms:1,frontWinN:3,backWinN:2});
+show({rooms:2,frontWinN:3,backWinN:1});
+show({rooms:3,frontWinN:2,backWinN:0});
+show({rooms:1,frontWinN:6,backWinN:'auto',W:160});
+show({rooms:2,frontWinN:0,roundWin:true});

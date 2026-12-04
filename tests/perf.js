@@ -1,0 +1,13 @@
+const fs=require('fs');const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
+const core=html.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
+eval(core+';global.generate=generate;global.DEF=DEF;global.pack=pack;global.sheetSVG=sheetSVG');
+const T=(label,P)=>{const t0=performance.now();const m=generate(P),v=generate(P,{noTabs:true}),s=pack(m.parts,m.P.sheetW,m.P.sheetH,m.P.gap);const t1=performance.now();
+  const svg=s.map(x=>sheetSVG(x,'export',false)).join('');const t2=performance.now();
+  let pts=0;for(const p of m.parts)if(p.eng)for(const l of p.eng)pts+=l.length;
+  console.log(label.padEnd(58),'update ms',Math.round(t1-t0),'| svg ms',Math.round(t2-t1),'| engraving pts',pts,'| svg KB',Math.round(svg.length/1024),'| parts',m.parts.length);};
+const on={trim:true,shutters:true,trimSill:true};
+T('defaults (options off)',{...DEF});
+T('default size, scallop 8/12 + lap siding 8',{...DEF,...on,siding:'lap',shingles:'scallop'});
+T('2-story 400x300 3 rooms, scallop 5/6, siding 4',{...DEF,...on,W:400,D:300,N:2,rooms:3,siding:'lap',sdGap:4,shingles:'scallop',shRow:5,shWd:6,frontWinN:6});
+T('big 1000x800 3-story, scallop 3/4, vertical siding 3',{...DEF,...on,W:1000,D:800,N:3,rooms:4,siding:'vertical',sdGap:3,shingles:'scallop',shRow:3,shWd:4,frontWinN:8});
+T('big 2000x2000 4-story, absurd minimum sizes',{...DEF,...on,W:2000,D:2000,N:4,rooms:4,siding:'vertical',sdGap:3,shingles:'scallop',shRow:3,shWd:4,frontWinN:8});
